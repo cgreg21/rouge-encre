@@ -26,6 +26,10 @@ rouge-encre/
 ├── palette.json           # source unique des couleurs, contrôles de contraste
 ├── build.py               # génère les CSS depuis palette.json (refuse si un contraste échoue)
 ├── install.sh             # installe, sauvegarde l'existant, désinstalle
+├── install-gdm.sh         # écran de connexion (root), désinstalle avec --uninstall
+├── gdm/
+│   ├── gnome-shell-dark.css   # variante sombre pour l'écran de connexion
+│   └── fond                   # copie du fond d'écran
 ├── gtk-4.0/
 │   ├── gtk.css            # variante claire
 │   └── gtk-dark.css       # variante sombre
@@ -225,6 +229,23 @@ restauré à la désinstallation.
 ```bash
 ./install.sh --uninstall         # retire les éléments installés et restaure les sauvegardes
 ```
+
+## Écran de connexion (GDM)
+
+```bash
+sudo ./install-gdm.sh              # installe, visible au prochain démarrage
+sudo ./install-gdm.sh --uninstall  # revient au thème d'origine
+```
+
+- Le script copie `gdm/gnome-shell-dark.css` dans `/usr/local/share/rouge-encre/gdm/` et ajoute
+  `/etc/systemd/user/org.gnome.Shell@gdm.service.d/rouge-encre.conf`, qui le fait lire par
+  l'écran de connexion seulement. Aucun fichier de GNOME n'est modifié.
+- Le fond est une copie de ton fond d'écran, prise par `build.py`. **Après un changement de fond
+  d'écran**, relancer `python3 build.py` puis `sudo ./install-gdm.sh`.
+- Le CSS contient la base de GNOME Shell. **Après une mise à jour de GNOME Shell**, relancer
+  `python3 build.py` puis `sudo ./install-gdm.sh`.
+- Si l'écran de connexion pose problème : ouvrir une console (Ctrl+Alt+F3), se connecter,
+  lancer `sudo ./install-gdm.sh --uninstall` depuis ce dossier, puis redémarrer.
 
 ## Bascule clair / sombre
 

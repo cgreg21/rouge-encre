@@ -20,9 +20,11 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent
 PALETTE = ROOT / "palette.json"
@@ -638,6 +640,117 @@ stage {
 }
 """
 
+# Écran de connexion (GDM) : ajouté à la variante sombre du Shell.
+GDM_OVERRIDES = """
+/* Écran de connexion (GDM) */
+#panel.login-screen {
+  background-color: @@header_opaque@@;
+  border-bottom: none;
+  box-shadow: inset 0 -2px 0 0 @@accent@@;
+}
+.login-dialog {
+  color: @@text@@;
+}
+/* Panneaux encre : les textes restent lisibles sur n'importe quel fond d'écran */
+.login-dialog .login-dialog-prompt-layout {
+  background-color: @@header_opaque@@;
+  border: 1px solid @@border@@;
+  border-radius: 18px;
+  padding: 24px 12px 12px 12px;
+}
+.login-dialog-logo-bin {
+  background-color: @@header_opaque@@;
+  border-radius: 6px;
+  /* le logo ignore les marges intérieures : le panneau déborde par une ombre pleine */
+  box-shadow: 0 0 0 12px @@header_opaque@@;
+}
+.login-dialog-banner-view .login-dialog-banner {
+  background-color: @@header_opaque@@;
+  border-radius: 12px;
+  padding: 12px;
+}
+.login-dialog-auth-menu-button-indicator {
+  background-color: @@header_opaque@@ !important;
+  border-radius: 12px;
+  padding: 6px 12px;
+}
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
+  color: @@text@@;
+  background-color: @@surface_opaque@@;
+  border: 1px solid @@border@@;
+  border-radius: 12px;
+}
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
+  color: @@text@@;
+  background-color: @@surface_raised_opaque@@;
+  border-color: @@accent@@;
+  box-shadow: none !important;
+}
+.login-dialog .user-widget .user-widget-label {
+  color: @@text@@;
+}
+.login-dialog .user-widget .user-icon {
+  color: @@text@@;
+  background-color: @@surface_raised_opaque@@;
+}
+.login-dialog .user-widget.vertical .user-icon {
+  border: 2px solid @@accent@@;
+}
+.login-dialog .login-dialog-prompt-entry {
+  color: @@text@@;
+  background-color: @@surface_opaque@@;
+  border: 1px solid @@border_control@@;
+}
+.login-dialog .login-dialog-prompt-entry:focus {
+  color: @@text@@;
+  background-color: @@surface_opaque@@;
+  border-color: @@accent@@;
+  box-shadow: 0 0 0 1px @@focus_ring@@ !important;
+}
+.login-dialog-not-listed-button {
+  color: @@text_secondary@@;
+  background-color: @@header_opaque@@;
+}
+.login-dialog-not-listed-button:hover,
+.login-dialog-not-listed-button:focus {
+  color: @@text@@;
+  background-color: @@surface_raised_opaque@@;
+}
+.login-dialog-button.a11y-button,
+.login-dialog-button.cancel-button,
+.login-dialog-button.login-dialog-auth-menu-button {
+  color: @@text@@;
+  background-color: @@surface_raised_opaque@@;
+}
+.login-dialog-button.a11y-button:hover,
+.login-dialog-button.a11y-button:focus,
+.login-dialog-button.cancel-button:hover,
+.login-dialog-button.cancel-button:focus,
+.login-dialog-button.login-dialog-auth-menu-button:hover,
+.login-dialog-button.login-dialog-auth-menu-button:focus {
+  background-color: @@border@@;
+}
+.login-dialog-message,
+.login-dialog-message-hint,
+.login-dialog-banner-view .login-dialog-banner {
+  color: @@text_secondary@@;
+}
+.login-dialog .caps-lock-warning-label,
+.login-dialog .login-dialog-message-warning {
+  color: @@danger_ink@@;
+}
+"""
+
+# Le chemin est relatif au CSS : « fond » est copié à côté de lui.
+GDM_WALLPAPER = """
+.login-dialog {
+  background-image: url("fond");
+  background-size: cover;
+}
+"""
+
 
 def shell_base_path(variant):
     """Résout le gresource GNOME Shell via GNOME_SHELL_THEME_GRESOURCE ou XDG_DATA_DIRS."""
@@ -667,7 +780,7 @@ def shell_version():
         return "inconnue"
 
 
-def shell_file(palette, roles, variant):
+def shell_file(palette, roles, variant, extra=""):
     base = shell_base_path(variant)
     tokens = {k: roles[k] for k in roles}
     # Versions opaques des surfaces translucides (écran de verrouillage)
@@ -679,7 +792,7 @@ def shell_file(palette, roles, variant):
     # L'accent suit la couleur d'accentuation GNOME : les teintes en dérivent.
     tokens.update(SHELL_ACCENT_ROLES)
     tag = "variante claire" if variant == "light" else "variante sombre"
-    overrides = SHELL_OVERRIDES.replace("@@TAG@@", tag).replace("@@SHELL_VERSION@@", shell_version())
+    overrides = (SHELL_OVERRIDES + extra).replace("@@TAG@@", tag).replace("@@SHELL_VERSION@@", shell_version())
     for key in sorted(tokens, key=len, reverse=True):
         overrides = overrides.replace(f"@@{key}@@", tokens[key])
     leftover = re.findall(r"@@\w+@@", overrides)
@@ -689,6 +802,32 @@ def shell_file(palette, roles, variant):
         "/* Rouge Encre — GNOME Shell, généré par build.py. Base : gresource GNOME installé (LGPL-2.1). */\n"
     )
     return head + base.rstrip() + "\n\n" + overrides
+
+
+def copy_wallpaper(target):
+    """Copie le fond d'écran actuel pour GDM, qui ne peut pas lire le dossier personnel."""
+    try:
+        uri = subprocess.run(["gsettings", "get", "org.gnome.desktop.background", "picture-uri-dark"],
+                             check=True, capture_output=True, text=True).stdout.strip().strip("'")
+    except (OSError, subprocess.CalledProcessError):
+        uri = ""
+    source = Path(unquote(urlparse(uri).path)) if uri.startswith("file://") else None
+    if source is None or not source.is_file() or source.suffix == ".xml":
+        target.unlink(missing_ok=True)
+        print("  fond d'écran non copiable : l'écran de connexion garde un fond uni")
+        return False
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    print(f"  écrit {target.relative_to(ROOT)} (copie de {source})")
+    return True
+
+
+def gdm_file(palette, roles, wallpaper):
+    """Variante sombre pour GDM. Sa session n'a pas nos réglages : l'accent est celui de la palette."""
+    extra = GDM_OVERRIDES + (GDM_WALLPAPER if wallpaper else "")
+    text = shell_file(palette, roles, "dark", extra)
+    return (text.replace("-st-accent-color", palette["dark"]["accent"])
+            .replace("-st-accent-fg-color", palette["dark"]["accent_text"]))
 
 
 def check_shell_selectors(base_text, overrides_text):
@@ -723,14 +862,17 @@ def build_variant(palette, variant, selector_warnings):
         write(OUT / "gtk-4.0" / "gtk-dark.css", gtk4_file(palette, roles, "dark"))
         write(OUT / "gtk-3.0" / "gtk-dark.css", gtk3_file(palette, roles, "dark"))
         shell_out = OUT / "gnome-shell" / "dark" / "gnome-shell.css"
-    shell_text = shell_file(palette, roles, variant)
+    outputs = [(shell_out, shell_file(palette, roles, variant))]
+    if variant == "dark":
+        wallpaper = copy_wallpaper(OUT / "gdm" / "fond")
+        outputs.append((OUT / "gdm" / "gnome-shell-dark.css", gdm_file(palette, roles, wallpaper)))
     base = shell_base_path(variant)
-    missing = check_shell_selectors(base, shell_text.split("Rouge Encre — surcharges", 1)[-1])
-    if missing:
+    for path, text in outputs:
+        missing = check_shell_selectors(base, text.split("Rouge Encre — surcharges", 1)[-1])
         selector_warnings.extend(f"[{variant}] sélecteur absent de la base Shell : {m}" for m in missing)
-    if shell_text.count("{") != shell_text.count("}"):
-        raise SystemExit(f"[{variant}] accolades déséquilibrées dans le CSS Shell")
-    write(shell_out, shell_text)
+        if text.count("{") != text.count("}"):
+            raise SystemExit(f"[{path.name}] accolades déséquilibrées dans le CSS Shell")
+        write(path, text)
 
 
 def main():
