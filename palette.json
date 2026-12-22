@@ -1,0 +1,350 @@
+{
+  "_comment": "Source unique des couleurs. build.py génère tous les CSS à partir de ce fichier. Valeurs 'sampled' = mesurées par tools/sample_palette.py sur dragon.png ; 'design' = retouchées ou ajoutées (voir notes).",
+  "source_image": "Documents/dragon icons/reference/dragon.png",
+  "sampled": {
+    "paper_light": "#EDE7D8",
+    "paper_shadow": "#CBC4B5",
+    "ink_black": "#171519",
+    "dragon_anthracite": "#343132",
+    "ink_grey": "#868278",
+    "red_deep": "#6D191F",
+    "red_accent": "#BD2C32",
+    "red_bright": "#F25B53",
+    "seal_brick": "#AC2B30"
+  },
+  "notes": [
+    "Papier clair #F7F4EE, texte secondaire #5C5E65 et gris désactivé #9B9DA4 : estimés (le papier le plus clair et le gris de lavis ne sont pas assez présents pour être mesurés, et le gris de lavis mesuré est trop clair pour du texte).",
+    "Bordure de contrôle #8A8474 : ajoutée pour atteindre 3:1 (WCAG 1.4.11) sur les champs et boutons ; la bordure filet #CBC4B5 est réservée aux séparateurs.",
+    "Accent sombre #FF3B3B : valeur imposée par le prompt, plus claire que l'accent mesuré.",
+    "Couleurs de statut succès et avertissement absentes de l'image : ajoutées (sauge et ocre) pour rester dans l'esprit encre et papier."
+  ],
+  "light": {
+    "bg": "#EDE7D8",
+    "surface": "#F7F4EE",
+    "surface_raised": "#F7F4EE",
+    "header": "#EDE7D8",
+    "sidebar": "#E6E0D0",
+    "text": "#171519",
+    "text_secondary": "#5C5E65",
+    "text_disabled": "#808389",
+    "border": "#CBC4B5",
+    "border_control": "#8A8474",
+    "accent": "#BD2C32",
+    "accent_text": "#FFFFFF",
+    "accent_color": "#BD2C32",
+    "accent_pressed": "#6D191F",
+    "destructive": "#8E0A14",
+    "destructive_text": "#FFFFFF",
+    "success": "#3E6B57",
+    "success_text": "#FFFFFF",
+    "warning": "#D9A23A",
+    "warning_text": "#171519",
+    "error": "#AC2B30",
+    "error_text": "#FFFFFF",
+    "danger_ink": "#AC2B30",
+    "success_ink": "#3E6B57",
+    "warning_ink": "#7A5300",
+    "shade": "rgba(23, 21, 25, 0.08)",
+    "shade_strong": "rgba(23, 21, 25, 0.16)",
+    "accent_soft": "rgba(189, 44, 50, 0.12)",
+    "accent_glow": "rgba(189, 44, 50, 0.22)",
+    "focus_ring": "rgba(189, 44, 50, 0.45)",
+    "shadow": "rgba(23, 21, 25, 0.10)",
+    "dot_minimize": "#A8741A"
+  },
+  "dark": {
+    "bg": "#121214",
+    "surface": "#1C1D21",
+    "surface_raised": "#25262B",
+    "header": "#1C1D21",
+    "sidebar": "#17181B",
+    "text": "#EFEBE3",
+    "text_secondary": "#9B9DA4",
+    "text_disabled": "#73757D",
+    "border": "#34353B",
+    "border_control": "#6E7079",
+    "accent": "#FF3B3B",
+    "accent_text": "#121214",
+    "accent_color": "#FF3B3B",
+    "accent_pressed": "#D6121F",
+    "destructive": "#D6121F",
+    "destructive_text": "#FFFFFF",
+    "success": "#5FA58A",
+    "success_text": "#121214",
+    "warning": "#E0A526",
+    "warning_text": "#121214",
+    "error": "#D6121F",
+    "error_text": "#FFFFFF",
+    "danger_ink": "#FF6B6B",
+    "success_ink": "#5FA58A",
+    "warning_ink": "#E0A526",
+    "shade": "rgba(0, 0, 0, 0.30)",
+    "shade_strong": "rgba(0, 0, 0, 0.50)",
+    "accent_soft": "rgba(255, 59, 59, 0.14)",
+    "accent_glow": "rgba(255, 59, 59, 0.28)",
+    "focus_ring": "rgba(255, 59, 59, 0.55)",
+    "shadow": "rgba(0, 0, 0, 0.45)",
+    "dot_minimize": "#E0A526"
+  },
+  "transparency": {
+    "_comment": "Opacité (0 à 1) appliquée à un rôle de surface. Les contrôles de contraste sont calculés sur la surface opaque derrière.",
+    "light": {
+      "bg": 0.92,
+      "header": 0.78,
+      "sidebar": 0.72,
+      "surface": 0.9,
+      "surface_raised": 0.86
+    },
+    "dark": {
+      "bg": 0.9,
+      "header": 0.72,
+      "sidebar": 0.66,
+      "surface": 0.88,
+      "surface_raised": 0.82
+    }
+  },
+  "blur_px": {
+    "_comment": "Flou GTK 4 (backdrop-filter) pour en-têtes, barres latérales et popovers. Non appliqué à GNOME Shell : son CSS n'accepte pas de flou ; le flou des fenêtres passe par l'extension transparent-blur@local.",
+    "gtk4": 24
+  },
+  "libadwaita": {
+    "_comment": "Variables libadwaita 1.10 (vérifiées dans libadwaita-1.so.0). Valeur = nom de rôle ci-dessus ou couleur littérale.",
+    "window_bg_color": "bg",
+    "window_fg_color": "text",
+    "view_bg_color": "surface",
+    "view_fg_color": "text",
+    "headerbar_bg_color": "header",
+    "headerbar_fg_color": "text",
+    "headerbar_border_color": "border",
+    "headerbar_backdrop_color": "bg",
+    "headerbar_shade_color": "shade",
+    "headerbar_darker_shade_color": "shade_strong",
+    "sidebar_bg_color": "sidebar",
+    "sidebar_fg_color": "text",
+    "sidebar_backdrop_color": "sidebar",
+    "sidebar_border_color": "border",
+    "sidebar_shade_color": "shade",
+    "secondary_sidebar_bg_color": "sidebar",
+    "secondary_sidebar_fg_color": "text",
+    "secondary_sidebar_backdrop_color": "sidebar",
+    "secondary_sidebar_border_color": "border",
+    "secondary_sidebar_shade_color": "shade",
+    "card_bg_color": "surface_raised",
+    "card_fg_color": "text",
+    "card_shade_color": "shade",
+    "dialog_bg_color": "surface_raised",
+    "dialog_fg_color": "text",
+    "popover_bg_color": "surface_raised",
+    "popover_fg_color": "text",
+    "popover_shade_color": "shade",
+    "thumbnail_bg_color": "surface",
+    "thumbnail_fg_color": "text",
+    "shade_color": "shade",
+    "scrollbar_outline_color": "surface",
+    "accent_bg_color": "accent",
+    "accent_fg_color": "accent_text",
+    "accent_color": "accent_color",
+    "destructive_bg_color": "destructive",
+    "destructive_fg_color": "destructive_text",
+    "destructive_color": "danger_ink",
+    "success_bg_color": "success",
+    "success_fg_color": "success_text",
+    "success_color": "success_ink",
+    "warning_bg_color": "warning",
+    "warning_fg_color": "warning_text",
+    "warning_color": "warning_ink",
+    "error_bg_color": "error",
+    "error_fg_color": "error_text",
+    "error_color": "danger_ink",
+    "borders": "border_control",
+    "unfocused_borders": "border",
+    "insensitive_bg_color": "surface",
+    "insensitive_fg_color": "text_disabled",
+    "insensitive_base_color": "surface",
+    "unfocused_insensitive_color": "text_disabled",
+    "theme_bg_color": "bg",
+    "theme_fg_color": "text",
+    "theme_base_color": "surface",
+    "theme_text_color": "text",
+    "theme_selected_bg_color": "accent",
+    "theme_selected_fg_color": "accent_text",
+    "theme_unfocused_bg_color": "bg",
+    "theme_unfocused_fg_color": "text",
+    "theme_unfocused_base_color": "surface",
+    "theme_unfocused_text_color": "text",
+    "theme_unfocused_selected_bg_color": "accent",
+    "theme_unfocused_selected_fg_color": "accent_text"
+  },
+  "contrast_checks": [
+    [
+      "text",
+      "bg",
+      4.5,
+      "texte sur fond de fenêtre"
+    ],
+    [
+      "text",
+      "surface",
+      4.5,
+      "texte dans les vues et listes"
+    ],
+    [
+      "text",
+      "surface_raised",
+      4.5,
+      "texte sur cartes et popovers"
+    ],
+    [
+      "text",
+      "header",
+      4.5,
+      "titre d'en-tête"
+    ],
+    [
+      "text",
+      "sidebar",
+      4.5,
+      "texte de barre latérale"
+    ],
+    [
+      "text_secondary",
+      "bg",
+      4.5,
+      "texte secondaire sur fond"
+    ],
+    [
+      "text_secondary",
+      "surface",
+      4.5,
+      "texte secondaire dans les vues"
+    ],
+    [
+      "text_secondary",
+      "surface_raised",
+      4.5,
+      "texte secondaire sur cartes"
+    ],
+    [
+      "accent_text",
+      "accent",
+      4.5,
+      "texte sur bouton suggéré"
+    ],
+    [
+      "accent_color",
+      "surface",
+      4.5,
+      "liens et texte accent sur vue"
+    ],
+    [
+      "accent_color",
+      "bg",
+      4.5,
+      "liens et texte accent sur fond"
+    ],
+    [
+      "destructive_text",
+      "destructive",
+      4.5,
+      "texte sur bouton destructif"
+    ],
+    [
+      "success_text",
+      "success",
+      4.5,
+      "texte sur succès"
+    ],
+    [
+      "warning_text",
+      "warning",
+      4.5,
+      "texte sur avertissement"
+    ],
+    [
+      "error_text",
+      "error",
+      4.5,
+      "texte sur erreur"
+    ],
+    [
+      "text",
+      "accent_soft_over_surface",
+      4.5,
+      "texte sur sélection légère (fond accent 14 %)"
+    ],
+    [
+      "danger_ink",
+      "surface",
+      4.5,
+      "message d'erreur en texte sur vue"
+    ],
+    [
+      "success_ink",
+      "surface",
+      4.5,
+      "message de succès en texte sur vue"
+    ],
+    [
+      "warning_ink",
+      "surface",
+      4.5,
+      "message d'avertissement en texte sur vue"
+    ],
+    [
+      "danger_ink",
+      "bg",
+      4.5,
+      "message d'erreur en texte sur fond"
+    ],
+    [
+      "warning_ink",
+      "bg",
+      4.5,
+      "message d'avertissement en texte sur fond"
+    ],
+    [
+      "text_disabled",
+      "surface",
+      3.0,
+      "texte désactivé (exempt WCAG, seuil 3:1 indicatif)"
+    ]
+  ],
+  "non_text_checks": [
+    [
+      "border_control",
+      "surface",
+      3.0,
+      "bordure de champ sur vue (WCAG 1.4.11)"
+    ],
+    [
+      "border_control",
+      "bg",
+      3.0,
+      "bordure de bouton sur fond (WCAG 1.4.11)"
+    ],
+    [
+      "accent",
+      "surface",
+      3.0,
+      "curseur, case et barre de progression sur vue"
+    ],
+    [
+      "accent",
+      "header",
+      3.0,
+      "point de fermeture sur en-tête (boutons de fenêtre)"
+    ],
+    [
+      "dot_minimize",
+      "header",
+      3.0,
+      "point de réduction sur en-tête (boutons de fenêtre)"
+    ],
+    [
+      "success",
+      "header",
+      3.0,
+      "point d'agrandissement sur en-tête (boutons de fenêtre)"
+    ]
+  ]
+}

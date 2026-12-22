@@ -1,0 +1,183 @@
+/* Rouge Encre — variante claire GTK 4 / libadwaita, généré par build.py. */
+@define-color window_bg_color rgba(237, 231, 216, 0.92);
+@define-color window_fg_color #171519;
+@define-color view_bg_color rgba(247, 244, 238, 0.9);
+@define-color view_fg_color #171519;
+@define-color headerbar_bg_color rgba(237, 231, 216, 0.78);
+@define-color headerbar_fg_color #171519;
+@define-color headerbar_border_color #CBC4B5;
+@define-color headerbar_backdrop_color rgba(237, 231, 216, 0.92);
+@define-color headerbar_shade_color rgba(23, 21, 25, 0.08);
+@define-color headerbar_darker_shade_color rgba(23, 21, 25, 0.16);
+@define-color sidebar_bg_color rgba(230, 224, 208, 0.72);
+@define-color sidebar_fg_color #171519;
+@define-color sidebar_backdrop_color rgba(230, 224, 208, 0.72);
+@define-color sidebar_border_color #CBC4B5;
+@define-color sidebar_shade_color rgba(23, 21, 25, 0.08);
+@define-color secondary_sidebar_bg_color rgba(230, 224, 208, 0.72);
+@define-color secondary_sidebar_fg_color #171519;
+@define-color secondary_sidebar_backdrop_color rgba(230, 224, 208, 0.72);
+@define-color secondary_sidebar_border_color #CBC4B5;
+@define-color secondary_sidebar_shade_color rgba(23, 21, 25, 0.08);
+@define-color card_bg_color rgba(247, 244, 238, 0.86);
+@define-color card_fg_color #171519;
+@define-color card_shade_color rgba(23, 21, 25, 0.08);
+@define-color dialog_bg_color rgba(247, 244, 238, 0.86);
+@define-color dialog_fg_color #171519;
+@define-color popover_bg_color rgba(247, 244, 238, 0.86);
+@define-color popover_fg_color #171519;
+@define-color popover_shade_color rgba(23, 21, 25, 0.08);
+@define-color thumbnail_bg_color rgba(247, 244, 238, 0.9);
+@define-color thumbnail_fg_color #171519;
+@define-color shade_color rgba(23, 21, 25, 0.08);
+@define-color scrollbar_outline_color rgba(247, 244, 238, 0.9);
+@define-color destructive_bg_color #8E0A14;
+@define-color destructive_fg_color #FFFFFF;
+@define-color destructive_color #AC2B30;
+@define-color success_bg_color #3E6B57;
+@define-color success_fg_color #FFFFFF;
+@define-color success_color #3E6B57;
+@define-color warning_bg_color #D9A23A;
+@define-color warning_fg_color #171519;
+@define-color warning_color #7A5300;
+@define-color error_bg_color #AC2B30;
+@define-color error_fg_color #FFFFFF;
+@define-color error_color #AC2B30;
+@define-color borders #8A8474;
+@define-color unfocused_borders #CBC4B5;
+@define-color insensitive_bg_color rgba(247, 244, 238, 0.9);
+@define-color insensitive_fg_color #808389;
+@define-color insensitive_base_color rgba(247, 244, 238, 0.9);
+@define-color unfocused_insensitive_color #808389;
+@define-color theme_bg_color rgba(237, 231, 216, 0.92);
+@define-color theme_fg_color #171519;
+@define-color theme_base_color rgba(247, 244, 238, 0.9);
+@define-color theme_text_color #171519;
+@define-color theme_selected_bg_color @accent_bg_color;
+@define-color theme_selected_fg_color @accent_fg_color;
+@define-color theme_unfocused_bg_color rgba(237, 231, 216, 0.92);
+@define-color theme_unfocused_fg_color #171519;
+@define-color theme_unfocused_base_color rgba(247, 244, 238, 0.9);
+@define-color theme_unfocused_text_color #171519;
+@define-color theme_unfocused_selected_bg_color @accent_bg_color;
+@define-color theme_unfocused_selected_fg_color @accent_fg_color;
+@define-color rouge_soft alpha(@accent_bg_color, 0.12);
+@define-color rouge_glow alpha(@accent_bg_color, 0.22);
+@define-color rouge_focus_ring alpha(@accent_bg_color, 0.45);
+@define-color rouge_pressed shade(@accent_bg_color, 0.8);
+@define-color rouge_dot_close @accent_bg_color;
+@define-color rouge_dot_minimize #A8741A;
+@define-color rouge_dot_maximize #3E6B57;
+
+/* ---- Rouge Encre : styles de widgets (GTK 4 / libadwaita) ----
+   Les couleurs viennent uniquement des variables définies au-dessus.
+   Un sélecteur absent de la version de libadwaita est simplement ignoré. */
+
+/* En-tête : liseré rouge de 2 px sous la barre */
+
+
+/* Flou derrière les surfaces translucides (GTK 4 uniquement ; valeur dans palette.json) */
+headerbar,
+popover contents {
+  backdrop-filter: blur(24px);
+}
+
+/* Boutons suggérés et destructifs */
+button.suggested-action {
+  background-image: none;
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+button.suggested-action:active {
+  background-color: @rouge_pressed;
+}
+button.destructive-action:active {
+  background-color: @rouge_pressed;
+}
+
+/* Focus : halo discret, pas d'effet lourd */
+button:focus-visible {
+  box-shadow: 0 0 0 2px @rouge_focus_ring;
+}
+entry:focus-within {
+  border-color: @accent_bg_color;
+  box-shadow: 0 0 0 1px @rouge_focus_ring;
+}
+
+/* Interrupteurs, cases, curseurs et progression */
+switch:checked {
+  background-color: @accent_bg_color;
+}
+check:checked,
+radio:checked {
+  background-color: @accent_bg_color;
+  border-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+scale highlight {
+  background-color: @accent_bg_color;
+}
+progressbar progress {
+  background-color: @accent_bg_color;
+}
+
+/* Liens et onglets sélectionnés */
+link {
+  color: @accent_color;
+}
+tabbar tab:checked {
+  color: @accent_color;
+}
+
+/* Listes et menus : sélection légère, bordures de la palette */
+row:selected {
+  background-color: @rouge_soft;
+}
+popover.menu contents {
+  border: 1px solid @unfocused_borders;
+}
+
+/* Boutons de fenêtre en points (libadwaita). Le bouton reste transparent ; c'est l'icône
+   interne, de taille fixe, qui porte le cercle. Le bouton la centre quelle que soit la hauteur
+   de l'en-tête (valign ne se règle pas en CSS). */
+windowcontrols > button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0 4px;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  background: none;
+  background-image: none;
+  color: transparent;
+}
+windowcontrols > button > image {
+  -gtk-icon-size: 13px;
+  min-width: 13px;
+  min-height: 13px;
+  margin: 0;
+  padding: 0;
+  border-radius: 999px;
+  color: transparent;
+}
+windowcontrols > button.close > image {
+  background-color: @rouge_dot_close;
+}
+windowcontrols > button.minimize > image {
+  background-color: @rouge_dot_minimize;
+}
+windowcontrols > button.maximize > image {
+  background-color: @rouge_dot_maximize;
+}
+windowcontrols > button:hover > image {
+  opacity: 0.8;
+}
+windowcontrols > button:backdrop > image {
+  opacity: 0.5;
+}
+
+/* Barres de défilement : curseur discret */
+scrollbar slider {
+  background-color: @shade_color;
+}

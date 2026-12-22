@@ -1,0 +1,159 @@
+/* Rouge Encre — variante claire GTK 3, généré par build.py. */
+@define-color theme_bg_color rgba(237, 231, 216, 0.92);
+@define-color theme_fg_color #171519;
+@define-color theme_base_color rgba(247, 244, 238, 0.9);
+@define-color theme_text_color #171519;
+@define-color theme_selected_bg_color #BD2C32;
+@define-color theme_selected_fg_color #FFFFFF;
+@define-color theme_unfocused_bg_color rgba(237, 231, 216, 0.92);
+@define-color theme_unfocused_fg_color #171519;
+@define-color theme_unfocused_base_color rgba(247, 244, 238, 0.9);
+@define-color theme_unfocused_text_color #171519;
+@define-color theme_unfocused_selected_bg_color #BD2C32;
+@define-color theme_unfocused_selected_fg_color #FFFFFF;
+@define-color bg_color rgba(237, 231, 216, 0.92);
+@define-color fg_color #171519;
+@define-color base_color rgba(247, 244, 238, 0.9);
+@define-color text_color #171519;
+@define-color selected_bg_color #BD2C32;
+@define-color selected_fg_color #FFFFFF;
+@define-color tooltip_bg_color rgba(247, 244, 238, 0.86);
+@define-color tooltip_fg_color #171519;
+@define-color rouge_soft rgba(189, 44, 50, 0.12);
+@define-color rouge_glow rgba(189, 44, 50, 0.22);
+@define-color rouge_focus_ring rgba(189, 44, 50, 0.45);
+@define-color rouge_pressed #6D191F;
+@define-color rouge_dot_close #BD2C32;
+@define-color rouge_dot_minimize #A8741A;
+@define-color rouge_dot_maximize #3E6B57;
+
+/* ---- Rouge Encre : styles de widgets (GTK 3, applications legacy) ---- */
+
+
+
+button.suggested-action {
+  background-image: none;
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+button.suggested-action:active {
+  background-color: @rouge_pressed;
+}
+
+entry:focus {
+  border-color: @theme_selected_bg_color;
+  box-shadow: 0 0 0 1px @rouge_focus_ring;
+}
+
+/* Boutons de fenêtre en points (GTK 3) : même principe, l'icône porte le cercle */
+headerbar button.titlebutton {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0 4px;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  background: none;
+  background-image: none;
+  color: transparent;
+}
+headerbar button.titlebutton image {
+  min-width: 13px;
+  min-height: 13px;
+  margin: 0;
+  padding: 0;
+  border-radius: 999px;
+  color: transparent;
+}
+headerbar button.titlebutton.close image {
+  background-color: @rouge_dot_close;
+}
+headerbar button.titlebutton.minimize image {
+  background-color: @rouge_dot_minimize;
+}
+headerbar button.titlebutton.maximize image {
+  background-color: @rouge_dot_maximize;
+}
+headerbar button.titlebutton:hover image {
+  opacity: 0.8;
+}
+
+check:checked,
+radio:checked {
+  background-color: @theme_selected_bg_color;
+  border-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+scale highlight,
+progressbar progress {
+  background-color: @theme_selected_bg_color;
+}
+
+/* ---- Rouge Encre : surfaces opaques (GTK 3) ---- */
+window,
+.background {
+  background-color: #EDE7D8;
+  color: #171519;
+}
+headerbar,
+toolbar,
+menubar,
+statusbar,
+infobar {
+  background-color: #EDE7D8;
+  color: #171519;
+  border-color: #CBC4B5;
+}
+.sidebar,
+list.sidebar,
+.sidebar list {
+  background-color: #E6E0D0;
+}
+notebook,
+frame,
+entry,
+list,
+.view,
+treeview,
+textview {
+  background-color: #F7F4EE;
+  color: #171519;
+}
+
+/* ---- Rouge Encre : menus et infobulles opaques (GTK 3) ---- */
+menu,
+.menu,
+.popup,
+window.popup,
+window.tooltip,
+tooltip.background {
+  background-color: #F7F4EE;
+  color: #171519;
+  border: 1px solid #CBC4B5;
+}
+menu menuitem,
+.menu menuitem,
+menuitem {
+  background-color: #F7F4EE;
+  color: #171519;
+}
+menu menuitem:hover,
+menuitem:hover {
+  background-color: @rouge_soft;
+  color: #171519;
+}
+
+/* ---- Rouge Encre : coins arrondis et ombre des fenêtres (GTK 3) ---- */
+decoration {
+  border-radius: 12px;
+  margin: 10px;
+  box-shadow: 0 2px 10px rgba(23, 21, 25, 0.10);
+}
+window.maximized decoration,
+window.fullscreen decoration,
+window.tiled decoration {
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+}

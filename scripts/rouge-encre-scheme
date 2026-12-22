@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# rouge-encre-scheme : bascule clair/sombre selon org.gnome.desktop.interface color-scheme.
+#
+# Commandes :
+#   rouge-encre-scheme status          affiche le réglage actuel et la variante active
+#   rouge-encre-scheme light|dark      force une variante
+#   rouge-encre-scheme watch           suit le réglage système en continu (à lancer en tâche de fond)
+#
+# Pourquoi des liens symboliques : GTK ignore @media prefers-color-scheme dans un
+# CSS utilisateur (vérifié avec GTK 4.24). Le choix se fait donc en pointant
+# ~/.config/gtk-{3,4}.0/gtk.css vers la variante voulue.
+set -euo pipefail
+
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/rouge-encre"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+SCHEMA_KEY="org.gnome.desktop.interface color-scheme"
+SHELL_SCHEMA="org.gnome.shell.extensions.user-theme"
+
+die() { echo "rouge-encre-scheme : $*" >&2; exit 1; }
+
+# Réglage GNOME -> variante. 'prefer-dark' est le seul cas sombre.
+variant_for() {
+  case "$1" in
+    prefer-dark) echo dark ;;
+    *) echo light ;;
+  esac
+}
+
+current_setting() {
+  local raw
+  raw="$(gsettings get $SCHEMA_KEY)"
+  raw="${raw//\'/}"
+  echo "$raw"
+}
+
+link_one() {
+  # $1 = dossier GTK (gtk-3.0 ou gtk-4.0), $2 = variante
+  local gtk="$1" variant="$2" suffix="" target="$CONFIG_DIR/$1/gtk.css"
+  [[ "$variant" == dark ]] && suffix="-dark"
+  local source="$DATA_DIR/$gtk/gtk${suffix}.css"
+  [[ -f "$source" ]] || die "fichier absent : $source (lancer install.sh)"
+  mkdir -p "$CONFIG_DIR/$gtk"
+  if [[ -e "$target" && ! -L "$target" ]]; then
+    die "$target n'est pas un lien : déplacer ce fichier avant (install.sh sauvegarde automatiquement)"
+  fi
+  ln -sfn "$source" "$target"
+}
+
+# Le schéma de User Themes n'est pas dans le chemin GSettings global : il vit dans le dossier
+# de l'extension. On le cherche dans les dossiers d'extensions XDG et on l'utilise avec --schemadir.
+set_shell_theme() {
+  local name="$1" base dir
+  command -v gsettings >/dev/null || return 1
+  shopt -s nullglob
+  for base in "${XDG_DATA_HOME:-$HOME/.local/share}" $(echo "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" | tr : " "); do
+    for dir in "$base/gnome-shell/extensions"/user-theme@*/schemas; do
+      [[ -f "$dir/gschemas.compiled" ]] || continue
+      if gsettings --schemadir "$dir" set "$SHELL_SCHEMA" name "$name" 2>/dev/null; then
+        shopt -u nullglob
+        return 0
+      fi
+    done
+  done
+  shopt -u nullglob
+  return 1
+}
+
+apply() {
+  local variant="$1"
+  [[ "$variant" == light || "$variant" == dark ]] || die "variante inconnue : $variant"
+  link_one gtk-3.0 "$variant"
+  link_one gtk-4.0 "$variant"
+  local name="RougeEncre"
+  [[ "$variant" == dark ]] && name="RougeEncre-Dark"
+  if ! set_shell_theme "$name"; then
+    echo "thème Shell non modifié : extension User Themes absente ou inactive" >&2
+  fi
+  echo "variante appliquée : $variant (GTK 3 et GTK 4 ; GNOME Shell si l'extension User Themes est active)"
+}
+
+status() {
+  local setting variant
+  setting="$(current_setting)"
+  variant="$(variant_for "$setting")"
+  echo "réglage GNOME : $setting -> variante attendue : $variant"
+  for gtk in gtk-3.0 gtk-4.0; do
+    local t="$CONFIG_DIR/$gtk/gtk.css"
+    if [[ -L "$t" ]]; then
+      echo "$gtk : $(readlink "$t")"
+    elif [[ -e "$t" ]]; then
+      echo "$gtk : fichier non géré (pas de lien)"
+    else
+      echo "$gtk : aucun gtk.css"
+    fi
+  done
+}
+
+watch() {
+  apply "$(variant_for "$(current_setting)")"
+  gsettings monitor $SCHEMA_KEY | while IFS= read -r line; do
+    # Format : /org/gnome/desktop/interface/color-scheme: 'prefer-dark'
+    value="${line##*: }"
+    value="${value//\'/}"
+    apply "$(variant_for "$value")"
+  done
+}
+
+case "${1:-}" in
+  light|dark) apply "$1" ;;
+  status) status ;;
+  watch) watch ;;
+  -h|--help|"") sed -n '2,10p' "$0" ;;
+  *) die "commande inconnue : $1" ;;
+esac
