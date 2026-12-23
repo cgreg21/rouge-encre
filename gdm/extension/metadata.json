@@ -1,0 +1,7 @@
+{
+  "uuid": "rouge-encre-gdm@local",
+  "name": "Rouge Encre – écran de connexion",
+  "description": "Disposition de type macOS et verre dépoli pour l'écran de connexion GDM. Inactive hors de GDM.",
+  "shell-version": ["51"],
+  "session-modes": ["gdm"]
+}

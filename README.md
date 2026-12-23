@@ -29,6 +29,7 @@ rouge-encre/
 ├── install-gdm.sh         # écran de connexion (root), désinstalle avec --uninstall
 ├── gdm/
 │   ├── gnome-shell-dark.css   # variante sombre pour l'écran de connexion
+│   ├── extension/             # disposition macOS et verre dépoli (écrite à la main)
 │   └── fond                   # copie du fond d'écran
 ├── gtk-4.0/
 │   ├── gtk.css            # variante claire
@@ -240,12 +241,29 @@ sudo ./install-gdm.sh --uninstall  # revient au thème d'origine
 - Le script copie `gdm/gnome-shell-dark.css` dans `/usr/local/share/rouge-encre/gdm/` et ajoute
   `/etc/systemd/user/org.gnome.Shell@gdm.service.d/rouge-encre.conf`, qui le fait lire par
   l'écran de connexion seulement. Aucun fichier de GNOME n'est modifié.
+- Il installe aussi l'extension `rouge-encre-gdm@local` dans `/usr/local/share/gnome-shell/extensions/`
+  et l'active par `/etc/dconf/db/gdm.d/90-rouge-encre`, pour l'écran de connexion seulement.
 - Le fond est une copie de ton fond d'écran, prise par `build.py`. **Après un changement de fond
   d'écran**, relancer `python3 build.py` puis `sudo ./install-gdm.sh`.
 - Le CSS contient la base de GNOME Shell. **Après une mise à jour de GNOME Shell**, relancer
   `python3 build.py` puis `sudo ./install-gdm.sh`.
+- L'extension est déclarée pour GNOME 51. Avec une autre version majeure, elle n'est pas chargée et
+  l'écran de connexion garde le thème CSS seul (panneaux opaques centrés).
 - Si l'écran de connexion pose problème : ouvrir une console (Ctrl+Alt+F3), se connecter,
   lancer `sudo ./install-gdm.sh --uninstall` depuis ce dossier, puis redémarrer.
+
+### Disposition de type macOS
+
+- Grande horloge et date en haut ; avatar, nom et mot de passe en bas ; utilisateurs côte à côte.
+  L'horloge de la barre et le logo de la distribution sont masqués.
+- Champ, boutons, avatar sans photo et menus sont en verre dépoli. Le CSS du Shell n'a pas de flou et
+  `Shell.BlurEffect` n'arrondit pas les coins : l'extension floute une copie du fond d'écran, et chaque
+  élément en affiche la portion située derrière lui.
+- Réglages dans `palette.json`, clé `glass` (`opacity`, `blur_px`, et `clock_opacity` pour la date
+  et l'heure). `build.py` refuse une opacité qui
+  rendrait le texte illisible sur un fond blanc.
+- Le texte posé sur le fond passe en encre ou en papier selon la clarté de l'image à cet endroit.
+- En contraste élevé, l'extension se retire et laisse l'écran de GNOME.
 
 ## Bascule clair / sombre
 

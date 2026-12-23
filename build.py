@@ -151,6 +151,22 @@ def run_checks(palette, variant, roles):
                 f"[{variant}] {status} {ratio:5.2f}:1 (min {minimum}) "
                 f"{fg_name} sur {bg_name} — {note}"
             )
+    if variant == "dark":
+        # Verre de l'écran de connexion : pire cas, un fond d'écran entièrement blanc
+        r, g, b, _ = parse_color(palette["dark"]["bg"])
+        glass = blend((r, g, b, palette["glass"]["opacity"]), parse_color("#FFFFFF"))
+        ratio = contrast(parse_color(palette["dark"]["text"]), glass)
+        ok = ratio >= 4.5
+        failures += not ok
+        lines.append(f"[{variant}] {'OK  ' if ok else 'ÉCHEC'} {ratio:5.2f}:1 (min 4.5) "
+                     "text sur verre — écran de connexion, fond blanc")
+    # Date et heure translucides : grand texte, 3:1 sur le fond de la variante
+    bg = parse_color(palette[variant]["bg"])
+    ratio = contrast(blend(parse_color(clock_color(palette, variant)), bg), bg)
+    ok = ratio >= 3.0
+    failures += not ok
+    lines.append(f"[{variant}] {'OK  ' if ok else 'ÉCHEC'} {ratio:5.2f}:1 (min 3.0) "
+                 "date et heure translucides — écran de connexion")
     return lines, failures
 
 
@@ -743,6 +759,175 @@ GDM_OVERRIDES = """
 }
 """
 
+# Disposition de type macOS : ces règles ne s'appliquent que si gdm/extension est active (elle pose
+# la classe). Le verre est une image floutée fournie par l'extension ; la couleur de fond sert de repli.
+GDM_MACOS = """
+/* Écran de connexion : disposition de type macOS (gdm/extension) */
+.login-dialog {
+  -rouge-encre-verre: @@glass@@;
+  -rouge-encre-flou: @@glass_blur@@;
+}
+#panel.login-screen.rouge-encre-macos {
+  background-color: transparent;
+  box-shadow: none;
+}
+#panel.login-screen.rouge-encre-macos .panel-button {
+  color: @@text@@;
+}
+#panel.login-screen.rouge-encre-macos.rouge-encre-sur-clair .panel-button {
+  color: @@light_text@@;
+}
+
+/* Horloge */
+.rouge-encre-horloge {
+  color: @@clock_dark@@;
+}
+.rouge-encre-horloge.rouge-encre-sur-clair {
+  color: @@clock_light@@;
+}
+.rouge-encre-horloge-date {
+  font-size: 24px;
+  font-weight: 600;
+}
+.rouge-encre-horloge-heure {
+  font-size: 112px;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+}
+
+/* Identité et mot de passe : sans panneau, posés sur le fond */
+.login-dialog.rouge-encre-macos .login-dialog-prompt-layout {
+  width: 26em;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+.login-dialog.rouge-encre-macos .login-dialog-input-well {
+  margin: 0;
+}
+.login-dialog.rouge-encre-macos .user-widget.vertical {
+  spacing: 10px;
+}
+.login-dialog.rouge-encre-macos .user-widget.vertical .user-icon {
+  icon-size: 96px;
+  color: @@text@@;
+  background-color: @@glass@@;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+}
+.login-dialog.rouge-encre-macos .user-widget.vertical .user-icon StIcon {
+  padding: 20px;
+  border-radius: 999px;
+}
+.login-dialog.rouge-encre-macos .user-widget.vertical .user-widget-label {
+  color: @@text@@;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  text-shadow: 0 0 6px @@halo_dark@@;
+}
+.login-dialog.rouge-encre-macos.rouge-encre-sur-clair .user-widget.vertical .user-widget-label {
+  color: @@light_text@@;
+  text-shadow: 0 0 6px @@halo_light@@;
+}
+.login-dialog.rouge-encre-macos .login-dialog-prompt-entry {
+  color: @@text@@;
+  background-color: @@header_opaque@@;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 7px 14px;
+}
+.login-dialog.rouge-encre-macos .login-dialog-prompt-entry StLabel.hint-text {
+  color: @@text@@;
+}
+.login-dialog.rouge-encre-macos .login-dialog-prompt-entry:focus {
+  border-color: @@accent@@;
+  box-shadow: 0 0 0 2px @@focus_ring@@ !important;
+}
+.login-dialog.rouge-encre-macos .login-dialog-message {
+  margin-top: 4px;
+  font-weight: 600;
+  color: @@text@@;
+  text-shadow: 0 0 6px @@halo_dark@@;
+}
+.login-dialog.rouge-encre-macos.rouge-encre-sur-clair .login-dialog-message {
+  color: @@light_text@@;
+  text-shadow: 0 0 6px @@halo_light@@;
+}
+.login-dialog.rouge-encre-macos .caps-lock-warning-label,
+.login-dialog.rouge-encre-macos .login-dialog-message-warning {
+  color: @@danger_ink@@;
+}
+.login-dialog.rouge-encre-macos.rouge-encre-sur-clair .caps-lock-warning-label,
+.login-dialog.rouge-encre-macos.rouge-encre-sur-clair .login-dialog-message-warning {
+  color: @@light_accent_pressed@@;
+}
+
+/* Choix de l'utilisateur : avatars côte à côte */
+.login-dialog.rouge-encre-macos .login-dialog-user-selection-box {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.login-dialog.rouge-encre-macos .login-dialog-user-list-view {
+  width: 60em;
+}
+.login-dialog.rouge-encre-macos .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
+  background-color: transparent;
+  border: none;
+  border-radius: 20px;
+  padding: 12px 18px 0 18px;
+}
+.login-dialog.rouge-encre-macos .login-dialog-user-list-view .user-widget.vertical .user-widget-label {
+  min-width: 9em;
+}
+.login-dialog.rouge-encre-macos .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog.rouge-encre-macos .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog.rouge-encre-macos .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
+  background-color: transparent;
+}
+.login-dialog.rouge-encre-macos .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover .user-icon,
+.login-dialog.rouge-encre-macos .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus .user-icon,
+.login-dialog.rouge-encre-macos .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected .user-icon {
+  border-color: @@accent@@;
+}
+
+/* Boutons de verre */
+.login-dialog.rouge-encre-macos .login-dialog-not-listed-button {
+  color: @@text@@;
+  background-color: @@header_opaque@@;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 0 10px;
+}
+.login-dialog.rouge-encre-macos .login-dialog-button.a11y-button,
+.login-dialog.rouge-encre-macos .login-dialog-button.cancel-button,
+.login-dialog.rouge-encre-macos .login-dialog-button.login-dialog-auth-menu-button,
+.login-dialog.rouge-encre-macos .login-button {
+  color: @@text@@;
+  background-color: @@header_opaque@@;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.login-dialog.rouge-encre-macos .login-dialog-button.cancel-button {
+  padding: 9px;
+}
+.login-dialog.rouge-encre-macos .login-dialog-not-listed-button:hover,
+.login-dialog.rouge-encre-macos .login-dialog-not-listed-button:focus,
+.login-dialog.rouge-encre-macos .login-dialog-button.a11y-button:hover,
+.login-dialog.rouge-encre-macos .login-dialog-button.a11y-button:focus,
+.login-dialog.rouge-encre-macos .login-dialog-button.cancel-button:hover,
+.login-dialog.rouge-encre-macos .login-dialog-button.cancel-button:focus,
+.login-dialog.rouge-encre-macos .login-dialog-button.login-dialog-auth-menu-button:hover,
+.login-dialog.rouge-encre-macos .login-dialog-button.login-dialog-auth-menu-button:focus,
+.login-dialog.rouge-encre-macos .login-button:hover,
+.login-dialog.rouge-encre-macos .login-button:focus {
+  border-color: @@accent@@;
+}
+.login-dialog.rouge-encre-macos .login-dialog-banner-view .login-dialog-banner {
+  color: @@text@@;
+  background-color: @@header_opaque@@;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+"""
+
 # Le chemin est relatif au CSS : « fond » est copié à côté de lui.
 GDM_WALLPAPER = """
 .login-dialog {
@@ -822,9 +1007,25 @@ def copy_wallpaper(target):
     return True
 
 
+def clock_color(palette, variant):
+    """Couleur translucide de la date et de l'heure, pour un fond sombre ou clair."""
+    r, g, b, _ = parse_color(palette[variant]["text"])
+    return f"rgba({r}, {g}, {b}, {palette['glass']['clock_opacity']:g})"
+
+
 def gdm_file(palette, roles, wallpaper):
     """Variante sombre pour GDM. Sa session n'a pas nos réglages : l'accent est celui de la palette."""
-    extra = GDM_OVERRIDES + (GDM_WALLPAPER if wallpaper else "")
+    glass = palette["glass"]
+    r, g, b, _ = parse_color(palette["dark"]["bg"])
+    lr, lg, lb, _ = parse_color(palette["light"]["bg"])
+    macos = (GDM_MACOS.replace("@@halo_dark@@", f"rgba({r}, {g}, {b}, 0.8)")
+             .replace("@@halo_light@@", f"rgba({lr}, {lg}, {lb}, 0.9)")
+             .replace("@@clock_dark@@", clock_color(palette, "dark"))
+             .replace("@@clock_light@@", clock_color(palette, "light"))
+             .replace("@@glass_blur@@", f"{glass['blur_px']}px")
+             .replace("@@glass@@", f"rgba({r}, {g}, {b}, {glass['opacity']:g})"))
+    macos = re.sub(r"@@light_(\w+)@@", lambda m: palette["light"][m[1]], macos)
+    extra = GDM_OVERRIDES + macos + (GDM_WALLPAPER if wallpaper else "")
     text = shell_file(palette, roles, "dark", extra)
     return (text.replace("-st-accent-color", palette["dark"]["accent"])
             .replace("-st-accent-fg-color", palette["dark"]["accent_text"]))
@@ -837,7 +1038,7 @@ def check_shell_selectors(base_text, overrides_text):
         if selector.strip().startswith("/*") or "*/" in selector:
             selector = selector.split("*/")[-1]
         for token in re.findall(r"[.#][A-Za-z_][\w-]*", selector):
-            if token not in base_text:
+            if token not in base_text and not token.startswith(".rouge-encre-"):
                 missing.add(token)
     return sorted(missing)
 

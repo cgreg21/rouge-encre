@@ -107,6 +107,12 @@
     "_comment": "Flou GTK 4 (backdrop-filter) pour en-têtes, barres latérales et popovers. Non appliqué à GNOME Shell : son CSS n'accepte pas de flou ; le flou des fenêtres passe par l'extension transparent-blur@local.",
     "gtk4": 24
   },
+  "glass": {
+    "_comment": "Verre dépoli de l'écran de connexion (gdm/extension) : opacité de l'encre posée sur le fond flouté, et rayon du flou. clock_opacity : opacité de la date et de l'heure.",
+    "opacity": 0.64,
+    "blur_px": 24,
+    "clock_opacity": 0.6
+  },
   "libadwaita": {
     "_comment": "Variables libadwaita 1.10 (vérifiées dans libadwaita-1.so.0). Valeur = nom de rôle ci-dessus ou couleur littérale.",
     "window_bg_color": "bg",
