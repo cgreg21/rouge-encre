@@ -13,6 +13,8 @@ UNIT=/etc/systemd/user/org.gnome.Shell@gdm.service.d
 UUID=rouge-encre-gdm@local
 EXT=/usr/local/share/gnome-shell/extensions/$UUID
 DCONF=/etc/dconf/db/gdm.d
+PROFIL=/etc/dconf/profile/gdm
+MARQUE="# Ajouté par rouge-encre"
 DEST="${DESTDIR:-}"
 
 [[ -n "$DEST" || $EUID == 0 ]] || { echo "à lancer avec sudo" >&2; exit 1; }
@@ -36,6 +38,16 @@ case "${1:-}" in
     install -m 644 "$SRC/extension/metadata.json" "$SRC/extension/extension.js" "$DEST$EXT/"
     printf "[org/gnome/shell]\nenabled-extensions=['%s']\n" "$UUID" > "$DEST$DCONF/90-rouge-encre"
     chmod 644 "$DEST$DCONF/90-rouge-encre"
+    # Fedora lit gdm.d d'origine ; Arch et CachyOS non : il leur faut un profil dans /etc.
+    if [[ ! -f "$DEST$PROFIL" ]]; then
+      if ! grep -qx 'system-db:gdm' "$DEST/usr/share/dconf/profile/gdm" 2>/dev/null; then
+        install -d -m 755 "$DEST$(dirname "$PROFIL")"
+        printf '%s\nuser-db:user\nsystem-db:gdm\nfile-db:/usr/share/gdm/greeter-dconf-defaults\n' "$MARQUE" > "$DEST$PROFIL"
+        chmod 644 "$DEST$PROFIL"
+      fi
+    elif ! grep -qx 'system-db:gdm' "$DEST$PROFIL"; then
+      echo "Attention : ajouter la ligne « system-db:gdm » à $PROFIL, sinon la disposition ne s'affichera pas." >&2
+    fi
     maj_dconf
     if [[ -z "$DEST" ]] && command -v restorecon >/dev/null; then
       restorecon -R "$THEME" "$UNIT" "$EXT" "$DCONF"
@@ -44,6 +56,7 @@ case "${1:-}" in
   --uninstall)
     rm -f "$DEST$UNIT/rouge-encre.conf" "$DEST$THEME/gdm/gnome-shell-dark.css" "$DEST$THEME/gdm/fond"
     rm -f "$DEST$EXT/metadata.json" "$DEST$EXT/extension.js" "$DEST$DCONF/90-rouge-encre"
+    if grep -qxF "$MARQUE" "$DEST$PROFIL" 2>/dev/null; then rm -f "$DEST$PROFIL"; fi
     maj_dconf
     for d in "$UNIT" "$THEME/gdm" "$THEME" "$EXT"; do rmdir "$DEST$d" 2>/dev/null || true; done
     echo "Thème d'origine rétabli. Visible au prochain démarrage." ;;

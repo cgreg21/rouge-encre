@@ -243,6 +243,8 @@ sudo ./install-gdm.sh --uninstall  # revient au thème d'origine
   l'écran de connexion seulement. Aucun fichier de GNOME n'est modifié.
 - Il installe aussi l'extension `rouge-encre-gdm@local` dans `/usr/local/share/gnome-shell/extensions/`
   et l'active par `/etc/dconf/db/gdm.d/90-rouge-encre`, pour l'écran de connexion seulement.
+- Sur Arch et CachyOS, le profil dconf de GDM ignore `/etc/dconf/db/gdm.d`. Le script crée alors
+  `/etc/dconf/profile/gdm`, retiré par `--uninstall`. Sur Fedora, rien n'est créé.
 - Le fond est une copie de ton fond d'écran, prise par `build.py`. **Après un changement de fond
   d'écran**, relancer `python3 build.py` puis `sudo ./install-gdm.sh`.
 - Le CSS contient la base de GNOME Shell. **Après une mise à jour de GNOME Shell**, relancer
