@@ -984,7 +984,7 @@ def shell_file(palette, roles, variant, extra=""):
     if leftover:
         raise SystemExit(f"jetons non résolus dans les surcharges Shell : {sorted(set(leftover))}")
     head = (
-        "/* Rouge Encre — GNOME Shell, généré par build.py. Base : gresource GNOME installé (LGPL-2.1). */\n"
+        "/* Rouge Encre — GNOME Shell, généré par build.py. Base : gresource GNOME installé (GPL-2.0-or-later). */\n"
     )
     return head + base.rstrip() + "\n\n" + overrides
 

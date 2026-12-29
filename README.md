@@ -374,9 +374,17 @@ Ce qui n'est **pas** couvert, ou pas vérifié ici :
 - **Variante « encre » de l'en-tête** (en-tête en encre noire) non implémentée : seule la
   variante papier avec liseré rouge l'est.
 - **Base GNOME Shell extraite à la génération.** Le CSS Shell reprend le CSS par défaut
-  installé (LGPL-2.1) au moment du build. Après une mise à jour de GNOME, relancer
+  installé (GPL-2.0 ou ultérieure) au moment du build. Après une mise à jour de GNOME, relancer
   `python3 build.py` ; `build.py` affiche les sélecteurs absents de la nouvelle base.
 - **Flou de la barre et des menus Shell** non fourni : il faudrait étendre
   `transparent-blur@local`, qui ne traite aujourd'hui que les fenêtres.
 - **GTK_THEME non utilisé** pour GTK 3 : le thème passe par `~/.config/gtk-3.0/gtk.css`,
   qui est lu sans variable d'environnement.
+
+## Licence
+
+[0BSD](LICENSE) : utilisation, modification et redistribution libres, sans condition.
+
+Exception : `gnome-shell/gnome-shell.css`, `gnome-shell/dark/gnome-shell.css` et
+`gdm/gnome-shell-dark.css` reprennent la feuille de style de GNOME Shell. Ils sont donc sous
+[GPL-2.0](LICENSE.GPL-2.0) ou ultérieure, comme elle.
